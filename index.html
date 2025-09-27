@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <title>文字冒險遊戲</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- 頁面 1: 開始 -->
+  <section id="page-start" class="page active">
+    <h1>文字冒險遊戲</h1>
+    <button onclick="goToPage('page-apikey')">開始遊戲</button>
+  </section>
+
+  <!-- 頁面 2: 輸入 API Key -->
+  <section id="page-apikey" class="page">
+    <button class="back-btn" onclick="goBack()">← 返回</button>
+    <h2>請輸入 API Key</h2>
+    <input type="password" id="apiKey" placeholder="輸入 API Key">
+    <button onclick="saveApiKey()">確認</button>
+  </section>
+
+  <!-- 頁面 3: 選擇輸入方式 -->
+  <section id="page-choice" class="page">
+    <button class="back-btn" onclick="goBack()">← 返回</button>
+    <h2>選擇輸入方式</h2>
+    <label class="custom-radio">
+      <input type="radio" name="inputMode" value="detailed">
+      <span class="checkmark"></span>
+      詳細輸入
+    </label><br>
+    <label class="custom-radio">
+      <input type="radio" name="inputMode" value="simple">
+      <span class="checkmark"></span>
+      一句話生成
+    </label><br>
+    <button onclick="confirmChoice()">確認</button>
+  </section>
+
+  <!-- 頁面 4a: 詳細輸入 -->
+  <section id="page-detailed" class="page">
+    <button class="back-btn" onclick="goBack()">← 返回</button>
+    <h2>詳細輸入</h2>
+    <form id="detailedForm">
+      <label>1. 你想要的主題/標題是？<br><input type="text" name="title"></label><br><br>
+      <label>2. 主角姓名、性別、年齡與簡短背景<br><textarea name="character"></textarea></label><br><br>
+      <label>3. 遊戲風格與語氣<br><input type="text" name="style"></label><br><br>
+      <label>4. 想要的觀點與敘事節奏<br><input type="text" name="narrative"></label><br><br>
+      <label>5. 起始難度與玩法偏好<br><input type="text" name="difficulty"></label><br><br>
+      <label>6. 起始物品<br><input type="text" name="items"></label><br><br>
+      <label>7. 起始狀態<br><textarea name="status"></textarea></label><br><br>
+      <label>8. 永久死亡或重生機制？<br><input type="text" name="death"></label><br><br>
+      <label>9. 一次生成的故事段落長度？<br><input type="text" name="length"></label><br><br>
+      <label>10. 是否限制題材/內容？<br><input type="text" name="restriction"></label><br><br>
+      <!-- <button type="button" onclick="goToPage('page-story')">確認</button> -->
+    <button type="button" onclick="saveDetailedInput()">確認</button>
+    </form>
+  </section>
+
+  <!-- 頁面 4b: 一句話生成 -->
+  <!-- <section id="page-simple" class="page">
+    <button class="back-btn" onclick="goBack()">← 返回</button>
+    <h2>一句話生成</h2>
+    <input type="text" id="simpleInput" placeholder="輸入一句話描述">
+    <button onclick="goToPage('page-story')">確認</button>
+  </section> -->
+
+  <!-- <form action="story.html"> -->
+    <section id="page-simple" class="page">
+      <button class="back-btn" onclick="goBack()">← 返回</button>
+      <h2>一句話生成</h2>
+      <input type="text" id="simpleInput" placeholder="輸入一句話描述">
+      <!-- <button type="submit">確認</button> -->
+      <button onclick="saveSimpleInput()">確認</button>
+    </section>
+  <!-- </form> -->
+
+  <!-- 頁面 5: 生成劇情 (之後再做) -->
+  <!-- <section id="page-story" class="page">
+    <button class="back-btn" onclick="goBack()">← 返回</button>
+    <h2>生成劇情中...</h2>
+    <p>這裡之後會顯示故事內容</p>
+  </section> -->
+
+  <script>
+    let historyStack = ['page-start'];
+
+    function goToPage(pageId) {
+      const currentPage = historyStack[historyStack.length - 1];
+      const nextPage = document.getElementById(pageId);
+
+      // 動畫切換
+      document.getElementById(currentPage).classList.add('fade-out');
+      setTimeout(() => {
+        document.getElementById(currentPage).classList.remove('active', 'fade-out');
+        nextPage.classList.add('active', 'fade-in');
+        setTimeout(() => nextPage.classList.remove('fade-in'), 500);
+      }, 500);
+
+      historyStack.push(pageId);
+    }
+
+    function goBack() {
+      if (historyStack.length <= 1) return; // 沒有上一頁了
+      const currentPage = historyStack.pop();
+      const prevPage = historyStack[historyStack.length - 1];
+
+      // 動畫切換
+      document.getElementById(currentPage).classList.add('fade-out');
+      setTimeout(() => {
+        document.getElementById(currentPage).classList.remove('active', 'fade-out');
+        const prevEl = document.getElementById(prevPage);
+        prevEl.classList.add('active', 'fade-in');
+        setTimeout(() => prevEl.classList.remove('fade-in'), 500);
+      }, 500);
+    }
+
+    function confirmChoice() {
+      const choice = document.querySelector('input[name="inputMode"]:checked');
+      if (!choice) {
+        alert("請先選擇一個選項");
+        return;
+      }
+      if (choice.value === "detailed") {
+        goToPage('page-detailed');
+      } else {
+        goToPage('page-simple');
+      }
+    }
+  </script>
+
+  <script>
+    function saveApiKey() {
+      const key = document.getElementById("apiKey").value.trim();
+      if (!key) {
+        alert("請輸入 API Key");
+        return;
+      }
+      localStorage.setItem("apiKey", key);
+      goToPage('page-choice');
+    }
+
+    function saveDetailedInput() {
+      const form = document.getElementById("detailedForm");
+      const data = {};
+
+      // 取出所有輸入欄位並存到物件
+      for (const el of form.elements) {
+        if (el.name) {
+          data[el.name] = el.value.trim();
+        }
+      }
+
+      // 儲存到 localStorage
+      localStorage.setItem("detailedInput", JSON.stringify(data));
+
+      // 跳轉到故事頁
+      window.location.href = "story.html";
+    }
+
+    function saveSimpleInput() {
+      const input = document.getElementById("simpleInput").value.trim();
+      if (!input) {
+        alert("請輸入描述");
+        return;
+      }
+      localStorage.setItem("theme", input);
+      window.location.href = "story.html";
+    }
+  </script>
+</body>
+</html>

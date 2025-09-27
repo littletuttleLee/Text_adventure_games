@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <title>文字冒險遊戲 - 劇情</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="story-container">
+    <!-- 左邊 狀態欄 -->
+    <aside class="sidebar left-panel">
+      <h3>角色狀態</h3>
+      <p>HP: <span id="hp">100</span></p>
+      <p>MP: <span id="mp">50</span></p>
+      <p>狀態: <span id="status">正常</span></p>
+      <h4>能力值</h4>
+      <ul id="stats">
+        <li>力量: 10</li>
+        <li>智力: 12</li>
+        <li>敏捷: 8</li>
+      </ul>
+    </aside>
+
+    <!-- 中間 劇情 + 選擇 -->
+    <main class="main-panel">
+      <div class="chat-box" id="chatBox">
+        <!-- 劇情訊息會放這裡 -->
+        <div class="message system">遊戲開始！</div>
+      </div>
+
+      <div class="choices" id="choices">
+        <!-- 選項按鈕會動態生成 -->
+      </div>
+    </main>
+
+    <!-- 右邊 物品欄 -->
+    <aside class="sidebar right-panel">
+      <h3>物品欄</h3>
+      <ul id="inventory">
+        <li>短劍</li>
+        <li>藥水</li>
+        <li>布衣</li>
+      </ul>
+    </aside>
+  </div>
+
+  <script>
+    // 測試用：新增訊息
+    function addMessage(text, type = "npc") {
+      const chatBox = document.getElementById("chatBox");
+      const msg = document.createElement("div");
+      msg.className = "message " + type;
+      msg.textContent = text;
+      chatBox.appendChild(msg);
+      chatBox.scrollTop = chatBox.scrollHeight; // 保持在最底
+    }
+    
+    // 讀取 API Key
+    const API_KEY = localStorage.getItem("apiKey");
+
+    if (!API_KEY) {
+        alert("尚未輸入 API Key，請返回主頁");
+        window.location.href = "index.html";
+    }
+
+    const MODEL = "gemini-1.5-flash"; // 可改 gemini-1.5-pro
+    const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${API_KEY}`;
+
+    // 新增訊息到聊天室
+    function addMessage(text, type = "npc") {
+        const chatBox = document.getElementById("chatBox");
+        const msg = document.createElement("div");
+        msg.className = "message " + type;
+        msg.textContent = text;
+        chatBox.appendChild(msg);
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    // 呼叫 Gemini API
+    async function askAI(userInput) {
+        addMessage("你選擇了：" + userInput, "player");
+
+        try {
+        const res = await fetch(API_URL, {
+            method: "POST",
+            headers: {
+            "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+            contents: [
+                { role: "user", parts: [{ text: userInput }] }
+            ]
+            })
+        });
+
+        const data = await res.json();
+        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || "（AI 沒有回覆）";
+
+        addMessage(reply, "npc");
+
+        // 測試用：接著給新的選項（實際上可以由 AI 決定）
+        setChoices(["繼續前進", "查看周圍", "使用物品"]);
+        } catch (err) {
+        console.error(err);
+        addMessage("⚠️ 與 AI 連線失敗", "system");
+        }
+    }
+
+    // 選項生成
+    function setChoices(options) {
+        const choicesDiv = document.getElementById("choices");
+        choicesDiv.innerHTML = "";
+        options.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.textContent = opt;
+        btn.onclick = () => askAI(opt);
+        choicesDiv.appendChild(btn);
+        });
+    }
+
+    // 初始選項
+    setChoices(["往左走", "往右走", "原地休息"]);
+    </script>
+
+</body>
+</html>

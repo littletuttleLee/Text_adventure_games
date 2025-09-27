@@ -1,0 +1,207 @@
+body {
+  font-family: "Microsoft JhengHei", sans-serif;
+  background-color: #111;
+  color: #f1f1f1;
+  text-align: center;
+  margin: 0;
+  padding: 0;
+}
+
+h1, h2 {
+  margin: 20px 0;
+}
+
+.page {
+  display: none;
+  padding: 20px;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+.page.active {
+  display: block;
+  opacity: 1;
+}
+
+.fade-in {
+  opacity: 1 !important;
+}
+
+.fade-out {
+  opacity: 0 !important;
+}
+
+button {
+  background-color: #444;
+  color: #fff;
+  padding: 10px 20px;
+  margin-top: 15px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+button:hover {
+  background-color: #666;
+}
+
+input, textarea {
+  width: 80%;
+  max-width: 400px;
+  padding: 8px;
+  margin-top: 8px;
+  border-radius: 5px;
+  border: 1px solid #333;
+  background-color: #222;
+  color: #fff;
+}
+
+/* 返回鍵 */
+.back-btn {
+  position: absolute;
+  top: 15px;
+  left: 15px;
+  background: none;
+  color: #fff;
+  border: none;
+  font-size: 18px;
+  cursor: pointer;
+}
+.back-btn:hover {
+  color: #aaa;
+}
+
+/* 自訂 radio 樣式 */
+.custom-radio {
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  margin: 10px;
+  font-size: 16px;
+}
+
+.custom-radio input {
+  display: none;
+}
+
+.custom-radio .checkmark {
+  width: 18px;
+  height: 18px;
+  border: 2px solid #888;
+  border-radius: 50%;
+  margin-right: 8px;
+  position: relative;
+}
+
+.custom-radio input:checked + .checkmark {
+  border-color: #4caf50;
+  background-color: #4caf50;
+}
+
+.custom-radio .checkmark::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #111;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.custom-radio input:checked + .checkmark::after {
+  opacity: 1;
+}
+
+/* 劇情部分 */
+
+/* 整體容器 */
+.story-container {
+  display: flex;
+  height: 100vh;
+  box-sizing: border-box;
+}
+
+/* 左右側邊欄 */
+.sidebar {
+  width: 20%;
+  padding: 15px;
+  box-sizing: border-box;
+  border: 2px solid;
+  border-radius: 12px;
+  margin: 10px;
+  overflow-y: auto;
+}
+.left-panel {
+  border-color: #4caf50; /* 綠色邊框 */
+}
+.right-panel {
+  border-color: #2196f3; /* 藍色邊框 */
+}
+
+/* 中間主要區域 */
+.main-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  margin: 10px;
+  border: 2px solid #f44336; /* 紅色邊框 */
+  border-radius: 12px;
+  padding: 15px;
+  box-sizing: border-box;
+}
+
+/* 劇情區塊（類似聊天室） */
+.chat-box {
+  flex: 1;
+  overflow-y: auto;
+  background: #222;
+  padding: 10px;
+  border-radius: 8px;
+  margin-bottom: 15px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 訊息樣式 */
+.message {
+  padding: 8px 12px;
+  margin: 6px 0;
+  border-radius: 8px;
+  max-width: 80%;
+  word-wrap: break-word;
+  font-size: 14px;
+}
+.message.system {
+  background: #555;
+  color: #fff;
+  align-self: center;
+}
+.message.npc {
+  background: #333;
+  align-self: flex-start;
+}
+.message.player {
+  background: #4caf50;
+  color: #fff;
+  align-self: flex-end;
+}
+
+/* 選項按鈕 */
+.choices {
+  text-align: center;
+}
+.choices button {
+  margin: 5px;
+  padding: 8px 16px;
+  border: none;
+  border-radius: 6px;
+  background: #444;
+  color: #fff;
+  cursor: pointer;
+}
+.choices button:hover {
+  background: #666;
+}
